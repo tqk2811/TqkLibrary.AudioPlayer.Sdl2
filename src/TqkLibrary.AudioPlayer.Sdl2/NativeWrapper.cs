@@ -44,7 +44,7 @@ namespace TqkLibrary.AudioPlayer.Sdl2
 
 
         [DllImport("TqkLibrary.AudioPlayer.Sdl2.Native.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern SdlSourceQueueResult SdlDevice_Pause(IntPtr pSdlDevice, int flag);
+        internal static extern void SdlDevice_Pause(IntPtr pSdlDevice, int flag);
 
 
         [DllImport("TqkLibrary.AudioPlayer.Sdl2.Native.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Cdecl)]

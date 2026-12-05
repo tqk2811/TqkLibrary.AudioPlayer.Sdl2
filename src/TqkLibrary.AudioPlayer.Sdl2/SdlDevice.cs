@@ -13,6 +13,13 @@ namespace TqkLibrary.AudioPlayer.Sdl2
     {
         IntPtr _pointer = IntPtr.Zero;
         internal IntPtr Pointer { get { return _pointer; } }
+
+        IntPtr GetPointerOrThrow()
+        {
+            IntPtr pointer = _pointer;
+            if (pointer == IntPtr.Zero) throw new ObjectDisposedException(nameof(SdlDevice));
+            return pointer;
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -50,7 +57,7 @@ namespace TqkLibrary.AudioPlayer.Sdl2
         public SdlSourceQueueResult QueueAudio(byte[] data, float volume = 1.0f)
         {
             if (data is null) throw new ArgumentNullException(nameof(data));
-            return NativeWrapper.SdlDevice_QueueAudio(_pointer, data, (uint)data.Length, volume);
+            return NativeWrapper.SdlDevice_QueueAudio(GetPointerOrThrow(), data, (uint)data.Length, volume);
         }
 
         /// <summary>
@@ -59,22 +66,22 @@ namespace TqkLibrary.AudioPlayer.Sdl2
         /// <param name="flag">0 for remuse</param>
         public void Pause(int flag = 0)
         {
-            NativeWrapper.SdlDevice_Pause(_pointer, flag);
+            NativeWrapper.SdlDevice_Pause(GetPointerOrThrow(), flag);
         }
 
         public AudioStatus GetStatus()
         {
-            return NativeWrapper.SdlDevice_GetStatus(_pointer);
+            return NativeWrapper.SdlDevice_GetStatus(GetPointerOrThrow());
         }
 
         public uint GetQueuedAudioSize()
         {
-            return NativeWrapper.SdlDevice_GetQueuedAudioSize(_pointer);
+            return NativeWrapper.SdlDevice_GetQueuedAudioSize(GetPointerOrThrow());
         }
 
         public void ClearQueuedAudio()
         {
-            NativeWrapper.SdlDevice_ClearQueuedAudio(_pointer);
+            NativeWrapper.SdlDevice_ClearQueuedAudio(GetPointerOrThrow());
         }
 
         public static IEnumerable<string> GetAudioDeviceNames()

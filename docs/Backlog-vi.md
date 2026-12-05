@@ -14,13 +14,6 @@
 - **Vì sao**: Debug/Release tìm DLL khác nhau; ném trong static ctor thành `TypeInitializationException` vĩnh viễn cho cả AppDomain.
 - **Ngày ghi**: 2026-11-30
 
-### [Thấp] Chữ ký `SdlDevice_Pause` sai, không chặn dùng sau Dispose
-
-- **Vấn đề**: P/Invoke `SdlDevice_Pause` khai trả `SdlSourceQueueResult` trong khi native trả `VOID`. Các hàm `QueueAudio`/`Pause`/`GetStatus` sau `Dispose` truyền `IntPtr.Zero` và trả giá trị giả (`Failed`, 0) thay vì `ObjectDisposedException`.
-- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/NativeWrapper.cs:46-47`, `src/TqkLibrary.AudioPlayer.Sdl2/SdlDevice.cs:50-78`
-- **Vì sao**: chữ ký sai đọc giá trị rác thanh ghi; lỗi vòng đời bị che.
-- **Ngày ghi**: 2026-11-30
-
 ### [Thấp] `WaitUntilPlayCompleteAsync(TimeSpan)` ép `TotalMilliseconds` sang `int`
 
 - **Vấn đề**: `(int)waitTime.TotalMilliseconds` tràn với khoảng thời gian lớn (> ~24,8 ngày); giá trị âm khác -1 ném `ArgumentOutOfRangeException`.
