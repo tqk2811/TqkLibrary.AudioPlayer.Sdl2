@@ -37,7 +37,7 @@ namespace TqkLibrary.AudioPlayer.Sdl2
             }
             _pointer = NativeWrapper.SdlDevice_Alloc(deviceNameBytes, freq, channels, (ushort)format);
             if (_pointer == IntPtr.Zero)
-                throw new ApplicationException($"Create and load {nameof(SdlDevice)} failed (last error : {NativeWrapper.GetLastError()})");
+                throw new ApplicationException($"Create and load {nameof(SdlDevice)} failed (last error : {Marshal.GetLastWin32Error()})");
         }
         ~SdlDevice()
         {

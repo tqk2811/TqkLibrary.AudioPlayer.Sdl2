@@ -62,7 +62,10 @@ BOOL SdlDevice::Init(const char* deviceName, int freq, Uint8 channels, SDL_Audio
 	this->_format = format;
 	this->_deviceId = SDL_OpenAudioDevice(deviceName, 0, &want, &have, 0);
 	if (this->_deviceId == 0)
+	{
+		SetLastError(ERROR_OPEN_FAILED);
 		return FALSE;
+	}
 	SDL_PauseAudioDevice(this->_deviceId, 0);
 	return TRUE;
 }
@@ -84,7 +87,8 @@ SdlSourceQueueResult SdlDevice::QueueAudio(const Uint8* data, Uint32 len, FLOAT 
 			SDL_free(mixed);
 
 			if (queueResult != 0) {
-				SetLastError(queueResult);
+				// SDL returns -1 here, not a Win32 code; report a real Win32 error instead.
+				SetLastError(ERROR_WRITE_FAULT);
 #if _DEBUG
 				auto msg = SDL_GetError();
 #endif
@@ -97,7 +101,8 @@ SdlSourceQueueResult SdlDevice::QueueAudio(const Uint8* data, Uint32 len, FLOAT 
 	int queueResult = SDL_QueueAudio(this->_deviceId, data, len);
 	if (queueResult != 0)
 	{
-		SetLastError(queueResult);
+		// SDL returns -1 here, not a Win32 code; report a real Win32 error instead.
+		SetLastError(ERROR_WRITE_FAULT);
 
 #if _DEBUG
 		auto msg = SDL_GetError();

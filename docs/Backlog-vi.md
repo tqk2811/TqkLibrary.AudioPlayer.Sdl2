@@ -1,11 +1,11 @@
 # Backlog
 
-### [Vừa] Lấy mã lỗi bằng P/Invoke trực tiếp `Kernel32.GetLastError`
+### [Vừa] Không đưa ra thông điệp lỗi của SDL (`SDL_GetError`)
 
-- **Vấn đề**: `NativeWrapper.GetLastError()` gọi thẳng `GetLastError` thay vì khai `SetLastError = true` trên hàm native rồi dùng `Marshal.GetLastWin32Error()`; runtime có thể ghi đè last-error giữa hai lần gọi. Native còn `SetLastError(queueResult)` (giá trị -1 của SDL, không phải mã Win32) và không đưa ra `SDL_GetError()`.
-- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/NativeWrapper.cs:30-31`, `src/TqkLibrary.AudioPlayer.Sdl2/SdlDevice.cs:33`, `src/TqkLibrary.AudioPlayer.Sdl2.Native/SdlDevice.cpp:43,56`
-- **Vì sao**: "last error" trong exception không đáng tin, mất thông tin lỗi thật của SDL.
-- **Ngày ghi**: 2026-11-30
+- **Vấn đề**: đã chuyển sang `SetLastError = true` + `Marshal.GetLastWin32Error()` và native đặt mã Win32 thật (`ERROR_OPEN_FAILED`, `ERROR_WRITE_FAULT`), nhưng chuỗi lỗi chi tiết của SDL (`SDL_GetError()`) vẫn bị bỏ; muốn đưa ra phải thêm export native + API công khai (vd đưa vào message exception).
+- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/SdlDevice.cs:40`, `src/TqkLibrary.AudioPlayer.Sdl2.Native/SdlDevice.cpp:66`
+- **Vì sao**: exception chỉ có mã Win32 chung chung, khó chẩn đoán lỗi mở thiết bị.
+- **Ngày ghi**: 2026-11-30 (cập nhật 2026-12-06)
 
 ### [Vừa] Static ctor `SetDllDirectory` chỉ có ở build DEBUG
 
