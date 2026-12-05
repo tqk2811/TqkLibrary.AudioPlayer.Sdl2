@@ -7,12 +7,13 @@
 - **Vì sao**: exception chỉ có mã Win32 chung chung, khó chẩn đoán lỗi mở thiết bị.
 - **Ngày ghi**: 2026-11-30 (cập nhật 2026-12-06)
 
-### [Vừa] Static ctor `SetDllDirectory` chỉ có ở build DEBUG
+### [Thấp] Khối `SetDllDirectory` cho .NET Framework chỉ có ở build DEBUG
 
-- **Vấn đề**: khối nạp `runtimes\win-*\native` cho .NET Framework bọc trong `#if DEBUG`; dùng `Assembly.GetEntryAssembly()` (null khi host native/test runner) rồi ném exception trong static ctor.
-- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/NativeWrapper.cs:9-29`
-- **Vì sao**: Debug/Release tìm DLL khác nhau; ném trong static ctor thành `TypeInitializationException` vĩnh viễn cho cả AppDomain.
-- **Ngày ghi**: 2026-11-30
+- **Vấn đề**: static ctor nạp `runtimes\win-*
+ative` vẫn bọc trong `#if DEBUG` (đã bỏ phần ném exception và `GetEntryAssembly`). Bỏ `#if DEBUG` hay không phụ thuộc layout gói NuGet cho net462 (DLL native nằm ở đâu) nên cần user quyết.
+- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/NativeWrapper.cs:7-27`
+- **Vì sao**: Debug/Release tìm DLL native theo cách khác nhau.
+- **Ngày ghi**: 2026-11-30 (cập nhật 2026-12-06)
 
 ### [Thấp] Build C# lỗi GitVersion trên nhánh phụ (`No base versions determined`)
 

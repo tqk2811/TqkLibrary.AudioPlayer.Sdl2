@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
 using TqkLibrary.AudioPlayer.Sdl2.Enums;
 
@@ -10,17 +9,18 @@ namespace TqkLibrary.AudioPlayer.Sdl2
 #if NETFRAMEWORK
         static NativeWrapper()
         {
-            string assemblyLocation = Assembly.GetEntryAssembly()?.Location
-                ?? throw new InvalidOperationException("Cannot determine entry assembly location.");
+            // Never throw here: an exception in a static ctor becomes a permanent
+            // TypeInitializationException for the whole AppDomain. Use the AppDomain base
+            // directory (GetEntryAssembly() is null under native hosts/test runners); if
+            // SetDllDirectory fails the default DLL search order still applies.
             string path = Path.Combine(
-                Path.GetDirectoryName(assemblyLocation)!,
+                AppDomain.CurrentDomain.BaseDirectory,
                 "runtimes",
                 Environment.Is64BitProcess ? "win-x64" : "win-x86",
                 "native"
                 );
-            bool r = SetDllDirectory(path);
-            if (!r)
-                throw new InvalidOperationException("Can't set Kernel32.SetDllDirectory");
+            if (Directory.Exists(path))
+                SetDllDirectory(path);
         }
 
         [DllImport("Kernel32.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Winapi)]
