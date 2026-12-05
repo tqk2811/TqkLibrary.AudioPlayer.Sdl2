@@ -26,8 +26,9 @@ VOID SdlAudio_Release()
 		return;
 	if (--g_sdlAudioRefCount == 0)
 	{
+		// Only release the audio subsystem we initialized: SDL_Quit would also shut down
+		// video/joystick/etc. that other code in the same process may be using.
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
-		SDL_Quit();
 	}
 }
 
