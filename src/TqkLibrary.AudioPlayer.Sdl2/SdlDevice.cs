@@ -115,7 +115,13 @@ namespace TqkLibrary.AudioPlayer.Sdl2
 
         public async Task<bool> WaitUntilPlayCompleteAsync(TimeSpan waitTime, int interval = 100, CancellationToken cancellationToken = default)
         {
-            using CancellationTokenSource timeoutCts = new CancellationTokenSource((int)waitTime.TotalMilliseconds);
+            // CancellationTokenSource(TimeSpan) only accepts -1ms (infinite) or 0..int.MaxValue ms:
+            // treat longer waits as infinite instead of overflowing an int cast.
+            if (waitTime < TimeSpan.Zero && waitTime != Timeout.InfiniteTimeSpan)
+                throw new ArgumentOutOfRangeException(nameof(waitTime));
+            if (waitTime.TotalMilliseconds > int.MaxValue)
+                waitTime = Timeout.InfiniteTimeSpan;
+            using CancellationTokenSource timeoutCts = new CancellationTokenSource(waitTime);
             using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
             try
             {

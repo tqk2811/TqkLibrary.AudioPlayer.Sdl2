@@ -14,13 +14,6 @@
 - **Vì sao**: Debug/Release tìm DLL khác nhau; ném trong static ctor thành `TypeInitializationException` vĩnh viễn cho cả AppDomain.
 - **Ngày ghi**: 2026-11-30
 
-### [Thấp] `WaitUntilPlayCompleteAsync(TimeSpan)` ép `TotalMilliseconds` sang `int`
-
-- **Vấn đề**: `(int)waitTime.TotalMilliseconds` tràn với khoảng thời gian lớn (> ~24,8 ngày); giá trị âm khác -1 ném `ArgumentOutOfRangeException`.
-- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/SdlDevice.cs:111`
-- **Vì sao**: nên dùng overload `CancellationTokenSource(TimeSpan)`.
-- **Ngày ghi**: 2026-11-30
-
 ### [Thấp] Build C# lỗi GitVersion trên nhánh phụ (`No base versions determined`)
 
 - **Vấn đề**: `GitVersion.yml` chỉ khai nhánh `master`/`main`; build `TqkLibrary.AudioPlayer.Sdl2.csproj` trên nhánh khác (vd `fix/...`) thì task GitVersion.MsBuild ném `No base versions determined on the current branch`, phải thêm `-p:DisableGitVersionTask=true`.
