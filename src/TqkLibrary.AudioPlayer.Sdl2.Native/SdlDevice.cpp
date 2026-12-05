@@ -1,16 +1,57 @@
 #include "pch.h"
 #include "SdlDevice.h"
+#include <mutex>
 
+static std::mutex g_sdlAudioMutex;
+static int g_sdlAudioRefCount = 0;
+
+BOOL SdlAudio_Acquire()
+{
+	std::lock_guard<std::mutex> lock(g_sdlAudioMutex);
+	if (g_sdlAudioRefCount == 0)
+	{
+		if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0)
+		{
+			SetLastError(ERROR_DLL_INIT_FAILED);
+			return FALSE;
+		}
+	}
+	g_sdlAudioRefCount++;
+	return TRUE;
+}
+VOID SdlAudio_Release()
+{
+	std::lock_guard<std::mutex> lock(g_sdlAudioMutex);
+	if (g_sdlAudioRefCount <= 0)
+		return;
+	if (--g_sdlAudioRefCount == 0)
+	{
+		SDL_QuitSubSystem(SDL_INIT_AUDIO);
+		SDL_Quit();
+	}
+}
 
 SdlDevice::SdlDevice() {
 
 }
 SdlDevice::~SdlDevice() {
-	SDL_CloseAudioDevice(this->_deviceId);
+	if (this->_deviceId != 0)
+		SDL_CloseAudioDevice(this->_deviceId);
 	this->_deviceId = 0;
+	if (this->_sdlAcquired)
+	{
+		SdlAudio_Release();
+		this->_sdlAcquired = FALSE;
+	}
 }
 
 BOOL SdlDevice::Init(const char* deviceName, int freq, Uint8 channels, SDL_AudioFormat format) {
+	if (!this->_sdlAcquired)
+	{
+		if (!SdlAudio_Acquire())
+			return FALSE;
+		this->_sdlAcquired = TRUE;
+	}
 	SDL_AudioSpec want, have;
 	SDL_zero(want);
 	SDL_zero(have);
@@ -19,8 +60,10 @@ BOOL SdlDevice::Init(const char* deviceName, int freq, Uint8 channels, SDL_Audio
 	want.format = format;
 	this->_format = format;
 	this->_deviceId = SDL_OpenAudioDevice(deviceName, 0, &want, &have, 0);
+	if (this->_deviceId == 0)
+		return FALSE;
 	SDL_PauseAudioDevice(this->_deviceId, 0);
-	return this->_deviceId != 0;
+	return TRUE;
 }
 
 SdlSourceQueueResult SdlDevice::QueueAudio(const Uint8* data, Uint32 len, FLOAT volume) {

@@ -1,12 +1,5 @@
 # Backlog
 
-### [Cao] `SDL_Init` gọi trong `DllMain` và không bao giờ `SDL_Quit`
-
-- **Vấn đề**: `SDL_Init(SDL_INIT_AUDIO)` chạy trong `DLL_PROCESS_ATTACH` (đang giữ loader lock), kết quả không kiểm; không có `SDL_Quit`.
-- **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2.Native/dllmain.cpp:11-13`
-- **Vì sao**: khởi tạo audio backend (tạo thread, COM/WASAPI) trong DllMain là thao tác Microsoft khuyến cáo cấm, có thể deadlock khi nạp DLL; init lỗi thì mọi hàm sau thất bại không rõ lý do.
-- **Ngày ghi**: 2026-11-30
-
 ### [Vừa] Lấy mã lỗi bằng P/Invoke trực tiếp `Kernel32.GetLastError`
 
 - **Vấn đề**: `NativeWrapper.GetLastError()` gọi thẳng `GetLastError` thay vì khai `SetLastError = true` trên hàm native rồi dùng `Marshal.GetLastWin32Error()`; runtime có thể ghi đè last-error giữa hai lần gọi. Native còn `SetLastError(queueResult)` (giá trị -1 của SDL, không phải mã Win32) và không đưa ra `SDL_GetError()`.
@@ -34,3 +27,10 @@
 - **Vị trí**: `src/TqkLibrary.AudioPlayer.Sdl2/SdlDevice.cs:111`
 - **Vì sao**: nên dùng overload `CancellationTokenSource(TimeSpan)`.
 - **Ngày ghi**: 2026-11-30
+
+### [Thấp] Build C# lỗi GitVersion trên nhánh phụ (`No base versions determined`)
+
+- **Vấn đề**: `GitVersion.yml` chỉ khai nhánh `master`/`main`; build `TqkLibrary.AudioPlayer.Sdl2.csproj` trên nhánh khác (vd `fix/...`) thì task GitVersion.MsBuild ném `No base versions determined on the current branch`, phải thêm `-p:DisableGitVersionTask=true`.
+- **Vị trí**: `GitVersion.yml:1-9`
+- **Vì sao**: không build được nhánh tính năng/worktree nếu không tắt GitVersion.
+- **Ngày ghi**: 2026-12-06

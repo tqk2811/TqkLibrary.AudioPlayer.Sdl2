@@ -7,6 +7,12 @@ enum SdlSourceQueueResult : INT32
 	SdlSourceQueue_QueueFailed = 1,
 };
 
+// Ref-counted lazy init of the SDL audio subsystem (thread-safe).
+// Acquire returns FALSE (and sets Win32 last error) when SDL cannot be initialized.
+// The last Release shuts SDL down (SDL_QuitSubSystem + SDL_Quit).
+BOOL SdlAudio_Acquire();
+VOID SdlAudio_Release();
+
 class SdlDevice
 {
 public:
@@ -24,5 +30,6 @@ public:
 private:
 	SDL_AudioDeviceID _deviceId{ 0 };
 	SDL_AudioFormat _format{ 0 };
+	BOOL _sdlAcquired{ FALSE };
 };
 #endif

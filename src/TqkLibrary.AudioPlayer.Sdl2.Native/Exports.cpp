@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Exports.h"
+#include <string>
 SdlDevice* SdlDevice_Alloc(const char* deviceName, int freq, Uint8 channels, SDL_AudioFormat format)
 {
 	SetLastError(0);
@@ -71,10 +72,24 @@ VOID SdlDevice_ClearQueuedAudio(SdlDevice* pSdlDevice)
 int SdlDevice_GetNumAudioDevices()
 {
 	SetLastError(0);
-	return SDL_GetNumAudioDevices(0);
+	if (!SdlAudio_Acquire())
+		return -1;
+	int count = SDL_GetNumAudioDevices(0);
+	SdlAudio_Release();
+	return count;
 }
 const char* SdlDevice_GetAudioDeviceName(int index)
 {
 	SetLastError(0);
-	return SDL_GetAudioDeviceName(index, 0);
+	// SDL's string is only valid while the audio subsystem stays initialized,
+	// so copy it before releasing our reference.
+	static thread_local std::string s_name;
+	if (!SdlAudio_Acquire())
+		return nullptr;
+	const char* name = SDL_GetAudioDeviceName(index, 0);
+	BOOL found = name != nullptr;
+	if (found)
+		s_name = name;
+	SdlAudio_Release();
+	return found ? s_name.c_str() : nullptr;
 }
